@@ -23,7 +23,7 @@ class GETimeMillis
   {
     m_tStart = millis();
     m_IsTimeout = false;
-    m_timeout = m_tStart + millisecondi;
+    m_timeout = millisecondi;
   }
 
   bool timeout()
@@ -39,8 +39,9 @@ class GETimeMillis
   void run()
   {
     unsigned long m_millis = millis();
-    //if(!m_tStart) return;
-    if(m_timeout <= m_millis){
+    if(m_IsTimeout) return;
+    // La differenza resta corretta anche quando il contatore riparte da zero
+    if(m_millis - m_tStart >= m_timeout){
       m_IsTimeout = true;
       m_tStart = 0;
       m_elapsed = 0;
@@ -75,7 +76,7 @@ public:
   {
     m_tStart = micros();
     m_IsTimeout = false;
-    m_timeout = m_tStart + microsecondi;
+    m_timeout = microsecondi;
   }
 
   bool timeout()
@@ -91,8 +92,9 @@ public:
   void run()
   {
     unsigned long m_millis = micros();
-    //if(!m_tStart) return;
-    if(m_timeout <= m_millis){
+    if(m_IsTimeout) return;
+    // La differenza resta corretta anche quando il contatore riparte da zero
+    if(m_millis - m_tStart >= m_timeout){
       m_IsTimeout = true;
       m_tStart = 0;
       m_elapsed = 0;
