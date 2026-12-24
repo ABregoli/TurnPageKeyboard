@@ -13,32 +13,37 @@ Quando premuti, inviano combinazioni di tasti tramite Bluetooth Low Energy (BLE)
 
 Il dispositivo viene riconosciuto come:
 
-- **Nome:** Pedaliera DIX
+- **Nome:** DIX-PAD
 - **Tipo:** Tastiera Bluetooth
 
 ## ⚙️ Hardware richiesto
 
-- ESP32
-- 2 pulsanti (collegati a GND con pull-up interno)
-- 1 LED di stato
+- ESP32 con Bluetooth LE
+- 2 pulsanti
+- Display OLED SSD1306 128x32 I2C (indirizzo `0x3C`)
 - Cavi di collegamento
 
 ### Collegamenti
 
 | Componente     | Pin ESP32 |
 |----------------|----------|
-| Pulsante UP    | GPIO 4   |
-| Pulsante DOWN  | GPIO 3   |
-| LED            | GPIO 8   |
+| Pulsante UP    | GPIO 1   |
+| Pulsante DOWN  | GPIO 0   |
+| OLED SDA       | GPIO 8   |
+| OLED SCL       | GPIO 9   |
+
+I pulsanti vanno collegati **tra GPIO e GND**: il pull-up interno è già attivo e non servono resistenze.
+
+Se invece i pulsanti sono collegati tra GPIO e 3V3, come in `Sketch.pdf`, modifica questa riga in `TurnPageKeyboard.ino`:
+
+```cpp
+#define BUTTON_PRESSED HIGH
+```
 
 ## 🚀 Funzionamento
 
-- Quando il dispositivo è **connesso via Bluetooth**:
-  - Il LED si spegne
-  - I pulsanti inviano comandi
-
-- Quando **non è connesso**:
-  - Il LED resta acceso
+- Il display mostra le scritte **DW** e **UP** e l'icona Bluetooth, che cambia quando il dispositivo è connesso
+- I comandi vengono inviati solo quando il dispositivo è **connesso via Bluetooth**
 
 ### Comandi inviati
 
@@ -55,28 +60,32 @@ Questi comandi possono essere usati, ad esempio, per:
 
 ## 🧠 Logica del codice
 
-Il firmware utilizza una semplice macchina a stati per evitare input multipli non voluti:
+I pulsanti vengono letti a ogni ciclo e un nuovo stato è accettato solo se resta stabile per 25 ms (`Button.h`).
 
-- **Stato 0:** Attesa input
-- **Stato 1 / 4:** Gestione pressione e rilascio pulsanti
-
-Questo garantisce che ogni pressione generi un solo comando.
+Questo garantisce che ogni pressione generi un solo comando, anche tenendo il pedale premuto a lungo.
 
 ## 🔧 Librerie utilizzate
 
 - `Arduino.h`
-- `HijelHID_BLEKeyboard`
+- `HijelHID_BLEKeyboard` (richiede `NimBLE-Arduino`)
+- `Adafruit GFX Library`
+- `Adafruit SSD1306`
 
 ## 📲 Connessione
 
 1. Accendere l’ESP32
 2. Aprire le impostazioni Bluetooth su iPad
-3. Cercare **"Pedaliera DIX"**
+3. Cercare **"DIX-PAD"**
 4. Connettersi
 
 ## 🐞 Debug (opzionale)
 
-Per abilitare il debug seriale:
+Il debug seriale (115200 baud) è attivo. Per disabilitarlo, commenta questa riga in `TurnPageKeyboard.ino`:
 
 ```cpp
 #define _DEBUG
+```
+
+## 🕰️ Prima versione
+
+`pedalieraIpad.ino` è la prima versione, senza display. Usa collegamenti diversi: UP su GPIO 4, DOWN su GPIO 3, LED di stato su GPIO 8.
